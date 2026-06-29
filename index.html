@@ -434,15 +434,15 @@
 <header>
   <div class="logo-bar"><div class="dot"></div> dormakaba</div>
   <h1>ED 100 / ED 250 – Parametertool</h1>
-  <p>Firmware V3.1 · Montageanleitung 059798-45532 – 07/2024</p>
+  <p>Firmware V3.2 · Montageanleitung 059798-45532 – 10/2024</p>
 </header>
 
 <div id="apiKeyBanner" class="apikey-banner">
   <div class="apikey-inner">
     <div class="apikey-icon">🔑</div>
     <div class="apikey-text">
-      <strong>Anthropic API-Key erforderlich</strong>
-      <span>Nur für KI-Suche · wird lokal im Browser gespeichert</span>
+      <strong>Groq API-Key erforderlich</strong>
+      <span>Kostenlos · nur für KI-Suche · lokal gespeichert</span>
     </div>
     <button class="btn btn-sm" onclick="showKeyDialog()">Eingeben</button>
   </div>
@@ -450,9 +450,9 @@
 
 <div id="keyDialog" class="key-dialog-overlay" style="display:none">
   <div class="key-dialog">
-    <h3>API-Key eingeben</h3>
-    <p>Der Key wird ausschließlich in deinem Browser (localStorage) gespeichert und nie weitergegeben.</p>
-    <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <h3>Groq API-Key eingeben</h3>
+    <p>Kostenlos registrieren auf <strong>console.groq.com</strong> → API Keys → Create. Der Key wird nur lokal in deinem Browser gespeichert.</p>
+    <input type="password" id="keyInput" placeholder="gsk_..." autocomplete="off" spellcheck="false">
     <div class="key-actions">
       <button class="btn btn-ghost" onclick="closeKeyDialog()">Abbrechen</button>
       <button class="btn" onclick="saveKey()">Speichern</button>
@@ -510,6 +510,7 @@
 <script>
 // ─── PARAMETERLISTE ───────────────────────────────────────────────────────────
 const PARAMS = [
+  // ── GRUNDEINSTELLUNG (Seite 40) ───────────────────────────────────────────
   {
     code: "AS", name: "Montageart", group: "Grundeinstellung",
     range: "0–7", default: "0", unit: "",
@@ -528,13 +529,13 @@ const PARAMS = [
   {
     code: "rd", name: "Sturztiefe", group: "Grundeinstellung",
     range: "ED100: −3–30 / ED250: −3–50", default: "0", unit: "× 10 mm",
-    desc: "Sturztiefe in 10-mm-Schritten. Maß aus Montagezeichnung entnehmen.",
+    desc: "Sturztiefe in 10-mm-Schritten. Das notwendige Maß den Montagezeichnungen entnehmen.",
     values: []
   },
   {
     code: "Tb", name: "Türflügelbreite", group: "Grundeinstellung",
     range: "ED100: 7–11 / ED250: 7–16", default: "10", unit: "× 100 mm",
-    desc: "Türbreite in 100-mm-Schritten. Falz wird in die Türflügelbreite einbezogen.",
+    desc: "Türbreite in 100-mm-Schritten. Der Falz wird in die Türflügelbreite einbezogen.",
     values: []
   },
   {
@@ -543,52 +544,66 @@ const PARAMS = [
     desc: "1- oder 2-flügelige Anlage, Gang- oder Standflügel.",
     values: [
       "0 = 1-flügelige Tür",
-      "1 = 2-flügelig, Gangflügel, überlappend",
-      "2 = 2-flügelig, Standflügel, überlappend",
-      "3 = 2-flügelig, Gangflügel, stumpf",
-      "4 = 2-flügelig, Standflügel, stumpf"
+      "1 = 2-flügelig, Gangflügel, überlappende Türflügel",
+      "2 = 2-flügelig, Standflügel, überlappende Türflügel",
+      "3 = 2-flügelig, Gangflügel, stumpfe Türflügel",
+      "4 = 2-flügelig, Standflügel, stumpfe Türflügel"
     ]
   },
+  // ── FAHRPARAMETER (Seite 40) ───────────────────────────────────────────────
   {
-    code: "oG", name: "Öffnungsgeschwindigkeit", group: "Fahrparameter",
+    code: "So", name: "Öffnungsgeschwindigkeit", group: "Fahrparameter",
     range: "ED100: 8–50 / ED250: 8–60 (Low-Energy max. 27°/s)", default: "25", unit: "°/Sek.",
-    desc: "Öffnungsgeschwindigkeit im Automatikbetrieb. Voller Bereich nur mit Upgrade Card Full-Energy. Länderspezifische Grenzen müssen eingehalten werden.",
+    desc: "Öffnungsgeschwindigkeit im Automatikbetrieb. Voller Bereich nur mit Upgrade Card Full-Energy. Länderspezifische Grenzen einhalten.",
     values: []
   },
   {
-    code: "sG", name: "Schließgeschwindigkeit", group: "Fahrparameter",
+    code: "Sc", name: "Schließgeschwindigkeit", group: "Fahrparameter",
     range: "ED100: 2–50 / ED250: 2–60 (Low-Energy max. 27°/s)", default: "25", unit: "°/Sek.",
     desc: "Schließgeschwindigkeit im Automatikbetrieb. Voller Bereich nur mit Upgrade Card Full-Energy.",
     values: []
   },
   {
-    code: "ot", name: "Offenhaltezeit", group: "Fahrparameter",
-    range: "0–30 (mit Upgrade Card Professionell: 0–180)", default: "5", unit: "Sek.",
-    desc: "Zeit, die die Tür nach dem Öffnen offen bleibt. Startet nach Wegfall des Impulssignals. Retriggerbar. Low-Energy: Minimum 5 s.",
+    code: "dd", name: "Offenhaltezeit", group: "Fahrparameter",
+    range: "0–30 (mit Upgrade Card Professional: 0–180)", default: "5", unit: "Sek.",
+    desc: "Zeit die die Tür nach dem Öffnen offen bleibt. Retriggerbar. Low-Energy: Minimum 5 s. 0–30 s in 1-s-Schritten, über 30 s in 5-s-Schritten.",
     values: []
   },
   {
-    code: "nb", name: "Offenhaltezeit Nacht/Bank", group: "Fahrparameter",
+    code: "dn", name: "Offenhaltezeit Nacht/Bank", group: "Fahrparameter",
     range: "0–30", default: "10", unit: "Sek.",
     desc: "Separate Offenhaltezeit für den Nacht/Bank-Eingang (Schlüsseltaster). Retriggerbar.",
     values: []
   },
   {
-    code: "mo", name: "Offenhaltezeit bei manueller Öffnung", group: "Fahrparameter",
+    code: "do", name: "Offenhaltezeit bei manueller Öffnung", group: "Fahrparameter",
     range: "0–30", default: "1", unit: "Sek.",
     desc: "Offenhaltezeit bei reiner manueller Öffnung, auch bei Power-Assist und nach Stop durch Sensorleiste.",
     values: []
   },
   {
-    code: "WA", name: "Wandausblendung Bandseite (BS)", group: "Sicherheitssensoren",
+    code: "bc", name: "Öffnungsdämpfung bei Öffnung von Hand", group: "Fahrparameter",
+    range: "5–40", default: "10", unit: "Grad",
+    desc: "Winkel ab dem die Tür bei manueller Öffnung gebremst wird – zählt vom Öffnungswinkel rückwärts. Beispiel: Öffnungswinkel 90°, bc=12° → Dämpfung beginnt bei 78°.",
+    values: []
+  },
+  {
+    code: "Fd", name: "Türdicke", group: "Fahrparameter",
+    range: "0–99", default: "0...35...99", unit: "mm",
+    desc: "Türdicke beeinflusst den gemessenen Öffnungswinkel. Bei Bedarf tatsächliche Türdicke eingeben für genauere Auflösung.",
+    values: []
+  },
+  // ── SICHERHEITSSENSOREN (Seite 41) ────────────────────────────────────────
+  {
+    code: "Sb", name: "Wandausblendung BS", group: "Sicherheitssensoren",
     range: "60–99 (99 = deaktiviert)", default: "80", unit: "Grad",
-    desc: "Ab diesem Öffnungswinkel wird der Sicherheitssensor Bandseite ignoriert. Notwendig wenn Tür gegen Wand oder Hindernis öffnet. Bereich minimieren für optimalen Personenschutz.",
+    desc: "Ab diesem Öffnungswinkel wird Sicherheitssensor Bandseite ignoriert. Notwendig wenn Tür gegen Wand öffnet. Bereich minimieren. LED oben links blinkt wenn aktiv.",
     values: []
   },
   {
     code: "St", name: "Test Sicherheitssensor", group: "Sicherheitssensoren",
     range: "0–6", default: "0", unit: "",
-    desc: "Aktiviert den Selbsttest der angeschlossenen Sicherheitssensoren gemäß EN 16005 / DIN 18650.",
+    desc: "Selbsttest der Sicherheitssensoren gemäß EN 16005 / DIN 18650. Pegel muss mit Sensoreinstellung übereinstimmen.",
     values: [
       "0 = Test Aus (für IRS-2 Sensor)",
       "1 = Test Sensor BS – Pegel High aktiv",
@@ -600,46 +615,126 @@ const PARAMS = [
     ]
   },
   {
-    code: "iS", name: "Impuls durch Sicherheitssensor Bandgegenseite", group: "Sicherheitssensoren",
+    code: "SA", name: "Impuls durch Sicherheitssensor BGS", group: "Sicherheitssensoren",
     range: "0–1", default: "0", unit: "",
-    desc: "Ob der Sicherheitssensor BGS bei geschlossener Tür einen Öffnungsimpuls auslösen darf.",
+    desc: "Ob der Sicherheitssensor Bandgegenseite bei geschlossener Tür einen Öffnungsimpuls auslösen darf.",
     values: [
       "0 = Signal wird ignoriert wenn Tür geschlossen",
       "1 = Sicherheitssensor BGS kann Öffnungsimpuls auslösen"
     ]
   },
   {
-    code: "bI", name: "Ausblendung Sicherheitssensor BS bei Initialfahrt", group: "Sicherheitssensoren",
+    code: "SP", name: "Ausblendung Sicherheitssensor BS bei Initialfahrt", group: "Sicherheitssensoren",
     range: "0–1", default: "0", unit: "",
     desc: "Ob der Bandseiten-Sicherheitssensor bei der Initialfahrt aktiv ist.",
     values: [
-      "0 = BS nicht aktiv bei Initialfahrt",
+      "0 = BS nicht aktiv bei Initialfahrt (wird ausgeblendet)",
       "1 = BS aktiv bei Initialfahrt"
     ]
   },
+  // ── VERRIEGELUNG (Seite 41) ───────────────────────────────────────────────
   {
-    code: "Et", name: "Entriegelungszeit", group: "Verriegelung",
+    code: "Ud", name: "Entriegelungszeit", group: "Verriegelung",
     range: "0–40", default: "1", unit: "× 100 ms",
-    desc: "Wartezeit nach Impulsgabe, bevor die Tür öffnet (für E-Öffner). Bei 0 kein Andrücken vor dem Entriegeln.",
+    desc: "Wartezeit nach Impulsgabe bevor die Tür öffnet. Bei 0 wird das Andrücken vor dem Entriegeln nicht ausgeführt.",
     values: []
   },
   {
-    code: "Ek", name: "Entriegelungskraft", group: "Verriegelung",
+    code: "Pu", name: "Entriegelungskraft", group: "Verriegelung",
     range: "0–9", default: "0", unit: "",
-    desc: "Kraft mit der die Tür vor dem Öffnen in Richtung ZU gedrückt wird, um den E-Öffner zu entlasten. Nur so hoch wie nötig einstellen.",
+    desc: "Kraft mit der die Tür vor dem Öffnen in Richtung ZU gedrückt wird, um E-Öffner zu entlasten. Nur so hoch wie nötig einstellen.",
     values: []
   },
   {
-    code: "Tf", name: "Tagesfreischaltung", group: "Verriegelung",
+    code: "tS", name: "Test PR-Modul", group: "Verriegelung",
     range: "0–1", default: "0", unit: "",
-    desc: "Im Automatikmodus Tür nicht verriegeln nach ZU-Position. Für schnellere Öffnung bei Motorschloss. E-Öffner muss 100%-Einschaltdauer-geeignet sein.",
+    desc: "Automatischer 24h-Test des Power-Reserve-Moduls (SVP-2000 DCW + Brandschutz-Modul). Test 10 min nach Netzeinschalten.",
     values: [
-      "0 = Tür wird bei ZU immer verriegelt",
-      "1 = Tür wird in Automatik-Betriebsart nicht verriegelt"
+      "0 = Test aus",
+      "1 = Test aktiv"
+    ]
+  },
+  // ── WINDLAST (Seite 41) ───────────────────────────────────────────────────
+  {
+    code: "Fo", name: "Statische Kraft Öffnungsrichtung (Windlast)", group: "Windlast",
+    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
+    desc: "Grundparameter Windlastregelung – Kraft in Öffnungsrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
+    values: []
+  },
+  {
+    code: "Fc", name: "Statische Kraft Schließrichtung (Windlast)", group: "Windlast",
+    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
+    desc: "Grundparameter Windlastregelung – Kraft in Schließrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
+    values: []
+  },
+  // ── SCHLIESS-MECHANIK (Seite 41) ──────────────────────────────────────────
+  {
+    code: "EP", name: "Endschlagimpuls", group: "Schließmechanik",
+    range: "0–9", default: "0", unit: "",
+    desc: "Motorischer Endschlag beim Schließen zum Überwinden von Türdichtungen oder Verriegelungen. Von kleinem Wert beginnend erhöhen.",
+    values: []
+  },
+  {
+    code: "EA", name: "Endschlagwinkel", group: "Schließmechanik",
+    range: "2–10", default: "3", unit: "Grad",
+    desc: "Türöffnungswinkel ab dem der motorische Endschlagimpuls wirksam wird.",
+    values: []
+  },
+  {
+    code: "FH", name: "Zuhaltekraft", group: "Schließmechanik",
+    range: "0–9", default: "0", unit: "",
+    desc: "Permanente Kraft nach dem Endschlag zum Halten der Tür in ZU-Position gegen Wind. 0 = aus, 1–9 = ein (9 = maximum).",
+    values: []
+  },
+  // ── AUTOMATIK-FUNKTIONEN (Seite 42) ───────────────────────────────────────
+  {
+    code: "PG", name: "Push & Go", group: "Automatik-Funktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Tür öffnet automatisch wenn sie manuell um 4° aus ZU-Position bewegt wird. Setzt hd = 0 (Automatikmodus) voraus.",
+    values: [
+      "0 = Push & Go aus",
+      "1 = Push & Go ein"
     ]
   },
   {
-    code: "SR", name: "Statusrelais Funktion", group: "Ausgänge",
+    code: "hd", name: "Türschließer-/Automatikmodus", group: "Automatik-Funktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Grundlegende Betriebsart des Antriebs.",
+    values: [
+      "0 = Automatikmodus: Tür bevorzugt automatisch geöffnet, Windlastregelung und Push & Go möglich, bei Blockierung reversiert",
+      "1 = Türschließermodus: Hauptsächlich manuelle Öffnung, bei Blockierung bleibt Tür stehen, Power-Assist nur hier"
+    ]
+  },
+  {
+    code: "hA", name: "Power-Assist – Startwinkel", group: "Automatik-Funktionen",
+    range: "1–5", default: "3", unit: "Grad",
+    desc: "Winkel ab dem die Power-Assist-Funktion wirkt. Je kleiner der Wert, desto empfindlicher. In Verbindung mit hS ist Begehung aus ZU-Position möglich. Nur im Türschließermodus (hd=1).",
+    values: []
+  },
+  {
+    code: "hF", name: "Power-Assist – Unterstützungskraft", group: "Automatik-Funktionen",
+    range: "0–10", default: "0", unit: "",
+    desc: "Stärke der Power-Assist-Unterstützung. 0 = deaktiviert. Nur im Türschließermodus (hd=1). Bei zu hohem Wert kann sich Tür von selbst öffnen!",
+    values: []
+  },
+  {
+    code: "hS", name: "Power-Assist – Unterstützung in ZU-Position", group: "Automatik-Funktionen",
+    range: "0–99", default: "0", unit: "",
+    desc: "Stärke der Power-Assist-Unterstützung aus der ZU-Position heraus. Nur im Türschließermodus (hd=1).",
+    values: []
+  },
+  // ── AUSGÄNGE (Seite 42) ───────────────────────────────────────────────────
+  {
+    code: "dU", name: "Tagesfreischaltung", group: "Ausgänge",
+    range: "0–1", default: "0", unit: "",
+    desc: "Im Automatikbetrieb Tür nicht verriegeln nach ZU. Für schnellere Öffnung bei Motorschloss. E-Öffner muss 100%-Einschaltdauer-geeignet sein.",
+    values: [
+      "0 = Tür wird bei ZU immer verriegelt",
+      "1 = Tür wird in Automatik nicht verriegelt (Verriegelungskontakt dauerhaft geschaltet)"
+    ]
+  },
+  {
+    code: "Sr", name: "Statusrelais Funktion", group: "Ausgänge",
     range: "0–6", default: "0", unit: "",
     desc: "Definiert wann das Statusrelais schaltet.",
     values: [
@@ -649,83 +744,33 @@ const PARAMS = [
       "3 = Störungsmeldung",
       "4 = Tür ZU und verriegelt",
       "5 = Störung oder Information",
-      "6 = Schaltet wenn Tür weiter auf als Statuskontakt-Winkel"
+      "6 = Schaltet wenn Tür weiter auf als Statuskontakt-Winkel (nur per Handheld änderbar)"
     ]
   },
   {
-    code: "Sw", name: "Statuskontakt Winkel", group: "Ausgänge",
-    range: "10–90", default: "45", unit: "Grad",
-    desc: "Winkel ab dem das Statusrelais bei Funktion 6 schaltet.",
-    values: []
-  },
-  {
-    code: "ES", name: "Endschlagimpuls", group: "Schließmechanik",
-    range: "0–9", default: "0", unit: "",
-    desc: "Motorischer Endschlag beim Schließen zum Überwinden von Türdichtungen oder Verriegelungen. Von kleinem Wert beginnen.",
-    values: []
-  },
-  {
-    code: "EW", name: "Endschlagwinkel", group: "Schließmechanik",
-    range: "2–10", default: "3", unit: "Grad",
-    desc: "Türöffnungswinkel ab dem der motorische Endschlagimpuls wirksam wird.",
-    values: []
-  },
-  {
-    code: "ZK", name: "Zuhaltekraft", group: "Schließmechanik",
-    range: "0–9", default: "0", unit: "",
-    desc: "Permanente Kraft nach dem Endschlag zum Halten der Tür in ZU-Position gegen Wind. 0 = aus, 9 = maximum.",
-    values: []
-  },
-  {
-    code: "PG", name: "Push & Go", group: "Automatik-Funktionen",
+    code: "bE", name: "Steuerung Ausgang 1G mit Eingang 4/4a", group: "Ausgänge",
     range: "0–1", default: "0", unit: "",
-    desc: "Tür öffnet automatisch wenn sie manuell um 4° aus ZU-Position bewegt wird. Setzt Parameter hd = 0 voraus.",
+    desc: "Steuert ob Verriegelungsausgang 1G in Abhängigkeit vom Kontakt 4/4a schaltet.",
     values: [
-      "0 = Push & Go aus",
-      "1 = Push & Go ein"
+      "0 = Ausgang 1G unabhängig vom Kontakt 4/4a",
+      "1 = 1G schaltet wenn 4/4a geöffnet wird (nur E-Öffner 100% ED, nicht für DCW-Motorschlösser)"
     ]
   },
-  {
-    code: "hd", name: "Betriebsart (Türschließer/Automatik)", group: "Automatik-Funktionen",
-    range: "0–1", default: "0", unit: "",
-    desc: "Grundlegende Betriebsart des Antriebs.",
-    values: [
-      "0 = Automatik-Modus (für automatische Begehung mit Impulsgeber)",
-      "1 = Türschließer-Modus (für manuelle Begehung, Power-Assist optional)"
-    ]
-  },
-  {
-    code: "PA", name: "Power-Assist", group: "Automatik-Funktionen",
-    range: "0–9", default: "0", unit: "",
-    desc: "Servounterstützung bei manueller Öffnung im Türschließer-Modus (hd=1). Stärke einstellbar für DIN 18040, EN 16005 etc.",
-    values: []
-  },
-  {
-    code: "WL", name: "Statische Kraft in Öffnungsrichtung (Windlast)", group: "Windlast",
-    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
-    desc: "Grundparameter für Windlastregelung – Kraft in Öffnungsrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
-    values: []
-  },
-  {
-    code: "WS", name: "Statische Kraft in Schließrichtung (Windlast)", group: "Windlast",
-    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
-    desc: "Grundparameter für Windlastregelung – Kraft in Schließrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
-    values: []
-  },
+  // ── PROGRAMMSCHALTER (Seite 42) ───────────────────────────────────────────
   {
     code: "PS", name: "Programmschalterart", group: "Programmschalter",
     range: "0–4", default: "0", unit: "",
     desc: "Legt fest welcher Programmschalter verwendet wird.",
     values: [
       "0 = Interner Programmschalter",
-      "1 = Externer Programmschalter (Kontakte an Anschlussprint)",
-      "2 = Externer DCW-Programmschalter",
+      "1 = Externer Programmschalter am Anschlussprint (internen Stecker abziehen)",
+      "2 = Externer DCW-Programmschalter (internen Stecker abziehen)",
       "3 = Steuerung über TMS-Software",
-      "4 = Door Pilot Interface / TMS / DCW-Programmschalter"
+      "4 = Door Pilot Interface / TMS-Software oder DCW-Programmschalter"
     ]
   },
   {
-    code: "EP", name: "EPS DCW – Verhalten nach Netzreset", group: "Programmschalter",
+    code: "Si", name: "EPS DCW – Verhalten nach Netzreset", group: "Programmschalter",
     range: "0–1", default: "0", unit: "",
     desc: "Was passiert mit dem Programmschalter nach Netzausfall.",
     values: [
@@ -734,51 +779,187 @@ const PARAMS = [
     ]
   },
   {
-    code: "iV", name: "Interner Programmschalter – Einschaltverzögerung", group: "Programmschalter",
+    code: "S2", name: "Interner Programmschalter – Einschaltverzögerung", group: "Programmschalter",
     range: "0–1", default: "0", unit: "",
     desc: "Verzögerte Übernahme nach Umschalten des internen Programmschalters.",
     values: [
       "0 = Sofortige Übernahme",
-      "1 = 10 Sekunden Verzögerung (Bediener kann Tür noch passieren)"
+      "1 = 10 Sekunden Verzögerung (Person kann Tür noch passieren, kein zusätzlicher Nacht/Bank-Taster nötig)"
     ]
   },
+  // ── SERVICE / DIAGNOSE (Seite 42-43) ──────────────────────────────────────
   {
-    code: "Ad", name: "Nachlaufwinkel (2-flügelige Anlage)", group: "2-flügelig",
-    range: "0–30", default: "5", unit: "Grad",
-    desc: "Winkelversatz zwischen Gang- und Standflügel bei 2-flügeliger Anlage.",
+    code: "CC", name: "Zyklenzähler", group: "Service/Diagnose",
+    range: "0–99", default: "–", unit: "× 10.000 Zyklen",
+    desc: "Anzeige in 10.000er-Schritten. Anzeige 4 = 40.000, 53 = 530.000. Wert 99 = 990.000 oder höher. Genaue Ausgabe per Handheld.",
     values: []
   },
   {
-    code: "tP", name: "Test PR-Modul", group: "Sonderfunktionen",
+    code: "EC", name: "Fehlerspeicher löschen", group: "Service/Diagnose",
     range: "0–1", default: "0", unit: "",
-    desc: "Automatischer 24h-Test des Power-Reserve-Moduls bei SVP-2000 DCW in Verbindung mit Brandschutz-Upgrade-Card.",
+    desc: "Löscht den Fehlerspeicher. Parameter wird danach automatisch auf 0 zurückgesetzt.",
+    values: ["0 = Ohne Funktion", "1 = Fehlerspeicher wird gelöscht"]
+  },
+  {
+    code: "CS", name: "Serviceintervallanzeige (LED gelb) zurücksetzen", group: "Service/Diagnose",
+    range: "0–1", default: "0", unit: "",
+    desc: "Setzt Servicezyklen- und Zeitzähler zurück auf 200.000 Zyklen und 12 Monate. Abweichende Einstellung nur per Handheld.",
+    values: ["0 = Ohne Funktion", "1 = Serviceintervall wird zurückgesetzt"]
+  },
+  {
+    code: "SL", name: "Werkseinstellungs-Level", group: "Service/Diagnose",
+    range: "1–2", default: "1", unit: "",
+    desc: "Legt fest welche Daten bei Fact-Setup (Taste >8s) gelöscht werden.",
     values: [
-      "0 = Test aus",
-      "1 = Test aktiv (alle 24h, 10 min nach Netzeinschalten)"
+      "1 = Standard: Alle Parameter zurückgesetzt, Upgrade Cards bleiben erhalten",
+      "2 = Erweitert: Alle Parameter + Upgrade Cards gelöscht (Auslieferungszustand)"
     ]
   },
   {
-    code: "HS", name: "Bandabstand", group: "Grundeinstellung",
-    range: "-99–99", default: "0", unit: "mm",
-    desc: "Bandabstand-Korrektur. Bei mittig gelagerten Türen muss negativer Bereich verwendet werden.",
+    code: "OR", name: "Öffnungswinkel", group: "Service/Diagnose",
+    range: "0–110", default: "–", unit: "Grad",
+    desc: "Zeigt den bei der Lernfahrt eingestellten Öffnungswinkel. Änderung nur über Lernfahrt möglich. Kann wegen Toleranzen von tatsächlicher Position abweichen.",
+    values: []
+  },
+  // ── 2-FLÜGELIG / SONSTIGES (Seite 44-45) ─────────────────────────────────
+  {
+    code: "dt", name: "Abschaltung Antriebsfunktion – Wirkrichtung", group: "Sonstiges",
+    range: "0–1", default: "0", unit: "",
+    desc: "Wirkrichtung des Schlossschalters an Klemme 4/4a.",
+    values: [
+      "0 = Öffnerkontakt – bei geöffnetem Kontakt wird Antrieb abgeschaltet",
+      "1 = Schließerkontakt – bei geschlossenem Kontakt wird Antrieb abgeschaltet"
+    ]
+  },
+  {
+    code: "d2", name: "Nacht/Bank – Wirkrichtung", group: "Sonstiges",
+    range: "0–1", default: "0", unit: "",
+    desc: "Wirkrichtung des Nacht/Bank-Eingangs.",
+    values: [
+      "0 = Schließerkontakt (bevorzugt bei Schlüsseltaster/Zutrittskontrolle)",
+      "1 = Öffnerkontakt (häufig bei RWA- oder GLT-Anlage)"
+    ]
+  },
+  {
+    code: "FC", name: "Auslösen Feststellanlage durch Ausrücken", group: "Sonstiges",
+    range: "0–1", default: "1", unit: "",
+    desc: "Manuelle Auslösung durch Schließen des Türflügels um 10° (±2°) von der gelernten Offenhalteposition.",
+    values: [
+      "1 = Funktion eingeschaltet – kein Handauslösetaster erforderlich",
+      "0 = Funktion ausgeschaltet – Handauslösetaster zwingend erforderlich"
+    ]
+  },
+  {
+    code: "Ad", name: "Nachlaufwinkel 2-flügelig", group: "Sonstiges",
+    range: "0–30", default: "0", unit: "Grad",
+    desc: "Winkel den der Gangflügel zurückgelegt haben soll bevor der Standflügel beginnt zu öffnen.",
     values: []
   },
   {
-    code: "F1–F8", name: "Upgrade Card Funktionen", group: "Sonderfunktionen",
-    range: "0–1 je Funktion", default: "0", unit: "",
-    desc: "Aktiviert/deaktiviert Funktionen der installierten Upgrade Cards (Full-Energy, Brandschutz, Professionell, DCW, Barrierefreies WC).",
+    code: "HS", name: "Bandabstand", group: "Sonstiges",
+    range: "+5 – −5", default: "3", unit: "× 10 mm",
+    desc: "Bestimmt den errechneten Türwinkel. Grundeinstellung 3 = 30 mm. Bei Center-Pivoted-Doors in negativen Bereich ändern, danach Lernfahrt erforderlich.",
     values: []
+  },
+  {
+    code: "S3", name: "Dauerauf über Nacht/Bank-Eingang", group: "Sonstiges",
+    range: "0–1", default: "0", unit: "",
+    desc: "Wird Nacht/Bank-Impulsgeber >5 Sekunden betätigt, wechselt Antrieb in Dauerauf. Durch nochmaligen Impuls aufhebbar.",
+    values: ["0 = nicht aktiv", "1 = aktiv"]
+  },
+  // ── SONDERFUNKTIONEN (Seite 44) ───────────────────────────────────────────
+  {
+    code: "S4", name: "Vandalismus-Freischaltung", group: "Sonderfunktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Motor wird freigeschaltet wenn Tür manuell entgegen Motordrehrichtung betätigt wird, um Schäden zu vermeiden.",
+    values: ["0 = nicht aktiv", "1 = aktiv"]
+  },
+  {
+    code: "S5", name: "Sonderfunktion – Reversieren BGS", group: "Sonderfunktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Reversieren bei Auslösung des BGS-Sensors im Türschließermodus (hd=1).",
+    values: ["0 = nicht aktiv", "1 = aktiv"]
+  },
+  {
+    code: "S6", name: "EVAC/SPV – Sicherheitssensoren inaktiv", group: "Sonderfunktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Steuert ob Sicherheitssensoren BS und BGS im EVAC/SPV Modus aktiv bleiben. Abschaltung in Risikobewertung dokumentieren.",
+    values: [
+      "0 = Sicherheitssensoren im EVAC/SPV Modus aktiv",
+      "1 = Sicherheitssensoren deaktiviert im EVAC/SPV Modus"
+    ]
+  },
+  {
+    code: "S7", name: "EVAC/SPV – Endschlagwinkel", group: "Sonderfunktionen",
+    range: "0–10", default: "0", unit: "Grad",
+    desc: "Endschlagwinkel im EVAC/SPV Modus, unabhängig vom Standard-Endschlag EP.",
+    values: []
+  },
+  // ── UPGRADE CARDS (Seite 43-44) ───────────────────────────────────────────
+  {
+    code: "F1", name: "Upgrade Card Brandschutz", group: "Upgrade Cards",
+    range: "0, 2, 3", default: "0", unit: "",
+    desc: "Für Feststellanlage gemäß EN 14637. Aktiviert leitungsüberwachten Meldereingang für RM-ED oder integrierten Rauchmelder. Full-Energy wird automatisch mitaktiviert.",
+    values: ["0 = nicht installiert", "2 = installiert und aktiviert", "3 = Upgrade Card entfernt"]
+  },
+  {
+    code: "F2", name: "Upgrade Card Full-Energy", group: "Upgrade Cards",
+    range: "0, 2, 3", default: "0", unit: "",
+    desc: "Erweitert Einstellbereich von So, Sc, Fo und Fc auf den vollen Bereich.",
+    values: ["0 = nicht installiert", "2 = installiert und aktiviert", "3 = Upgrade Card entfernt"]
+  },
+  {
+    code: "F3", name: "Upgrade Card Professional – Stromstoß", group: "Upgrade Cards",
+    range: "0, 1, 2, 3", default: "0", unit: "",
+    desc: "Tür öffnet beim 1. Impuls, schließt erst beim 2. Impuls. Taster an Nacht/Bank-Eingang (3 & 35 oder 57 & 57a). Kombination mit Schwestern-Betten möglich.",
+    values: ["0 = nicht installiert", "1 = installiert, nicht aktiviert", "2 = aktiviert", "3 = entfernt"]
+  },
+  {
+    code: "F4", name: "Upgrade Card Professional – Erweiterte Offenhaltezeit", group: "Upgrade Cards",
+    range: "0, 2, 3", default: "0", unit: "",
+    desc: "Erweitert Offenhaltezeit dd von 0–30 auf 0–180 Sekunden.",
+    values: ["0 = nicht installiert", "2 = installiert und aktiviert", "3 = entfernt"]
+  },
+  {
+    code: "F5", name: "Upgrade Card Professional – Schwestern/Betten", group: "Upgrade Cards",
+    range: "0, 1, 2, 3", default: "0", unit: "",
+    desc: "Getrennte (nur Gangflügel = Schwestern) oder gemeinsame Öffnung (Gang+Stand = Betten). Nur 2-flügelig, nicht mit EVAC kombinierbar.",
+    values: ["0 = nicht installiert", "1 = installiert, nicht aktiviert", "2 = aktiviert", "3 = entfernt"]
+  },
+  {
+    code: "F6", name: "Upgrade Card Professional – EVAC/SPV", group: "Upgrade Cards",
+    range: "0, 1, 2, 3", default: "0", unit: "",
+    desc: "EVAC: Im Alarmfall Low-Energy statt Abschaltung, Power-Assist weiter nutzbar. SPV: Separater Parametersatz für Druckbelüftungsanlagen. Steuerung über Eingang 43.",
+    values: [
+      "0 = keine UC Professional installiert",
+      "1 = installiert",
+      "2 = EVAC aktiviert (Display IN 18)",
+      "3 = SPV aktiviert (Display IN 19)",
+      "4 = Upgrade Card entfernt"
+    ]
+  },
+  {
+    code: "F7", name: "Upgrade Card Barrierefreies WC", group: "Upgrade Cards",
+    range: "0, 1, 2, 3", default: "0", unit: "",
+    desc: "Spezielle Ein-/Ausgangsbelegung für barrierefreie WC-Türen. Nach Aktivierung Netzreset erforderlich (aus- und nach 10 s wieder einschalten). Nur 1-flügelig.",
+    values: ["0 = nicht installiert", "1 = installiert, nicht aktiviert", "2 = aktiviert (Netzreset!)", "3 = entfernt"]
+  },
+  {
+    code: "F8", name: "Upgrade Card DCW", group: "Upgrade Cards",
+    range: "0, 2, 3", default: "0", unit: "",
+    desc: "Aktiviert DCW-Bus. Anschließbar: EPS DCW (max. 2), SVP-S 2x DCW (max. 2), SVP 2000 (max. 1), ST 32 DCW (max. 2), I/O-Modul DCW (max. 1).",
+    values: ["0 = nicht installiert", "2 = installiert und aktiviert", "3 = entfernt"]
   }
 ];
 
 // ─── API KEY MANAGEMENT ──────────────────────────────────────────────────────
-const KEY_STORAGE = 'dormakaba_api_key';
+const KEY_STORAGE = 'dormakaba_groq_key';
 
 function getKey() { return localStorage.getItem(KEY_STORAGE) || ''; }
 
 function saveKey() {
   const val = document.getElementById('keyInput').value.trim();
-  if (!val.startsWith('sk-ant-')) {
+  if (!val.startsWith('gsk_') && val.length < 20) {
     document.getElementById('keyInput').style.borderColor = 'var(--red)';
     return;
   }
@@ -917,30 +1098,27 @@ async function doAISearch() {
   }
 
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        "anthropic-dangerous-direct-browser-access": "true"
+        "Authorization": "Bearer " + apiKey
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-6",
+        model: "llama-3.3-70b-versatile",
         max_tokens: 1000,
-        system: `Du bist ein Experte fuer den dormakaba Drehtuerantrieb ED 100/ED 250. Hier die Parameterliste:
-
-${buildParamContext()}
-
-Antworte NUR mit einem JSON-Objekt, kein Text davor oder danach, kein Markdown. Schema: {"explanation":"string","params":[{"code":"string","relevance":number,"tip":"string"}]}`,
-        messages: [{ role: "user", content: `Finde den passenden Parameter fuer: ${query}` }]
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: `Du bist ein Experte fuer den dormakaba Drehtuerantrieb ED 100/ED 250. Hier die Parameterliste:\n\n${buildParamContext()}\n\nAntworte NUR mit einem JSON-Objekt. Schema: {"explanation":"string","params":[{"code":"string","relevance":number,"tip":"string"}]}` },
+          { role: "user", content: `Finde den passenden Parameter fuer: ${query}` }
+        ]
       })
     });
 
     const data = await response.json();
     if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
 
-    const rawText = (data.content || []).map(c => c.text || '').join('').trim();
+    const rawText = (data.choices?.[0]?.message?.content || '').trim();
 
     // Robustes Parsing: JSON-Block aus beliebigem Text extrahieren
     let parsed = null;
