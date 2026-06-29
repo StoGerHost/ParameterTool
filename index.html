@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>dormakaba ED 100/250 – Parametertool</title>
+<meta name="description" content="Parametertool für dormakaba Drehtürantrieb ED 100 / ED 250">
+<meta name="theme-color" content="#0f1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ED 100/250">
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22dormakaba%20ED%20100%2F250%20Parametertool%22%2C%22short_name%22%3A%22ED%20100%2F250%22%2C%22description%22%3A%22Parametertool%20f%C3%BCr%20dormakaba%20Dreht%C3%BCrantrieb%20ED%20100%20%2F%20ED%20250%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1117%22%2C%22theme_color%22%3A%22%230f1117%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%25270%25200%252096%252096%2527%253E%253Crect%2520width%3D%252796%2527%2520height%3D%252796%2527%2520rx%3D%252720%2527%2520fill%3D%2527%25230f1117%2527%2F%253E%253Ctext%2520x%3D%252748%2527%2520y%3D%252768%2527%2520font-size%3D%252756%2527%2520text-anchor%3D%2527middle%2527%253E%25F0%259F%259A%25AA%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%2296x96%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #21253a;
+    --border: #2e3354;
+    --accent: #4f6ef7;
+    --accent2: #6c8aff;
+    --text: #e8eaf6;
+    --muted: #8b91b8;
+    --green: #3ddc84;
+    --orange: #f5a623;
+    --red: #ff5c5c;
+    --radius: 12px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 24px 16px 60px;
+    padding-top: max(24px, env(safe-area-inset-top) + 12px);
+    padding-bottom: max(60px, env(safe-area-inset-bottom) + 40px);
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+  .logo-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* AI Search */
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .search-box label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+  textarea {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.95rem;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 60px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+    align-self: flex-end;
+  }
+  .btn:hover { background: var(--accent2); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Result */
+  .ai-result {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .ai-result.visible { display: block; }
+  .result-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+  .param-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .param-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+    gap: 12px;
+  }
+  .param-code {
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent2);
+    background: rgba(79,110,247,0.12);
+    padding: 3px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .param-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    flex: 1;
+  }
+  .param-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-weight: 600;
+  }
+  .badge-range { background: rgba(61,220,132,0.15); color: var(--green); }
+  .badge-default { background: rgba(245,166,35,0.15); color: var(--orange); }
+  .badge-unit { background: rgba(139,145,184,0.15); color: var(--muted); }
+  .param-desc {
+    font-size: 0.88rem;
+    color: #b0b8d8;
+    line-height: 1.6;
+  }
+  .confidence-bar {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .cbar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .cbar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green);
+    transition: width 0.4s ease;
+  }
+  .ai-text {
+    font-size: 0.9rem;
+    color: #b0b8d8;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  /* Loader */
+  .loader {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    padding: 16px 0;
+  }
+  .loader.visible { display: flex; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Filter view */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .filter-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filter-input:focus { border-color: var(--accent); }
+  .filter-input::placeholder { color: var(--muted); }
+
+  .param-list { display: flex; flex-direction: column; gap: 8px; }
+  .param-list .param-card { margin-bottom: 0; cursor: pointer; }
+  .param-list .param-card:hover { border-color: var(--accent); }
+
+  /* Group label */
+  .group-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 16px 4px 6px;
+  }
+
+  /* Error */
+  .error-box {
+    background: rgba(255,92,92,0.1);
+    border: 1px solid rgba(255,92,92,0.3);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    color: var(--red);
+    display: none;
+  }
+  .error-box.visible { display: block; }
+
+  /* Quick chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+
+  .section-hidden { display: none; }
+
+  /* API Key Banner */
+  .apikey-banner {
+    background: rgba(245,166,35,0.1);
+    border: 1px solid rgba(245,166,35,0.3);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .apikey-banner.hidden { display: none; }
+  .apikey-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .apikey-icon { font-size: 1.3rem; }
+  .apikey-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .apikey-text strong { font-size: 0.88rem; color: var(--orange); }
+  .apikey-text span { font-size: 0.75rem; color: var(--muted); }
+  .btn-sm { padding: 8px 14px; font-size: 0.8rem; white-space: nowrap; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--card); }
+
+  /* Key Dialog */
+  .key-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .key-dialog {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .key-dialog h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+  }
+  .key-dialog p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .key-dialog input {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: monospace;
+    font-size: 0.88rem;
+    padding: 12px 14px;
+    outline: none;
+    margin-bottom: 16px;
+  }
+  .key-dialog input:focus { border-color: var(--accent); }
+  .key-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .key-set-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(61,220,132,0.08);
+    border: 1px solid rgba(61,220,132,0.2);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    font-size: 0.82rem;
+    color: var(--green);
+  }
+  .key-set-bar button {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-bar"><div class="dot"></div> dormakaba</div>
+  <h1>ED 100 / ED 250 – Parametertool</h1>
+  <p>Firmware V3.1 · Montageanleitung 059798-45532 – 07/2024</p>
+</header>
+
+<div id="apiKeyBanner" class="apikey-banner">
+  <div class="apikey-inner">
+    <div class="apikey-icon">🔑</div>
+    <div class="apikey-text">
+      <strong>Anthropic API-Key erforderlich</strong>
+      <span>Nur für KI-Suche · wird lokal im Browser gespeichert</span>
+    </div>
+    <button class="btn btn-sm" onclick="showKeyDialog()">Eingeben</button>
+  </div>
+</div>
+
+<div id="keyDialog" class="key-dialog-overlay" style="display:none">
+  <div class="key-dialog">
+    <h3>API-Key eingeben</h3>
+    <p>Der Key wird ausschließlich in deinem Browser (localStorage) gespeichert und nie weitergegeben.</p>
+    <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <div class="key-actions">
+      <button class="btn btn-ghost" onclick="closeKeyDialog()">Abbrechen</button>
+      <button class="btn" onclick="saveKey()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('list')">📋 Alle Parameter</button>
+  <button class="tab" onclick="switchTab('ai')">🤖 KI-Suche</button>
+</div>
+
+<!-- AI Tab -->
+<div id="tab-ai" class="section-hidden">
+  <div class="search-box">
+    <label>Was suchst du? Beschreibe die Funktion:</label>
+    <div class="input-row">
+      <textarea id="query" placeholder="z.B. „Welcher Parameter regelt, wie lange die Tür offen bleibt?" oder „Windlast" oder „Tür bleibt nicht zu""></textarea>
+      <button class="btn" id="searchBtn" onclick="doAISearch()">Suchen</button>
+    </div>
+    <div class="chips" id="chips">
+      <span class="chip" onclick="setChip('Wie lange bleibt die Tür offen?')">Offenhaltezeit</span>
+      <span class="chip" onclick="setChip('Tür öffnet zu schnell')">Öffnungsgeschwindigkeit</span>
+      <span class="chip" onclick="setChip('Windlast Regelung')">Windlast</span>
+      <span class="chip" onclick="setChip('Push & Go Funktion aktivieren')">Push & Go</span>
+      <span class="chip" onclick="setChip('Türschließer oder Automatik Betriebsart')">Betriebsart</span>
+      <span class="chip" onclick="setChip('Montageart einstellen')">Montageart</span>
+      <span class="chip" onclick="setChip('Zuhaltekraft nach dem Schließen')">Zuhaltekraft</span>
+      <span class="chip" onclick="setChip('E-Öffner Entriegelungszeit')">Entriegelungszeit</span>
+    </div>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    KI analysiert Parameter...
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="ai-result" id="aiResult">
+    <div class="result-label">KI-Ergebnis</div>
+    <div class="ai-text" id="aiText"></div>
+    <div id="aiCards"></div>
+  </div>
+</div>
+
+<!-- List Tab -->
+<div id="tab-list">
+  <div class="filter-bar">
+    <input class="filter-input" type="text" id="filterInput" placeholder="Parameter filtern..." oninput="filterParams()">
+  </div>
+  <div class="param-list" id="paramList"></div>
+</div>
+
+<script>
+// ─── PARAMETERLISTE ───────────────────────────────────────────────────────────
+const PARAMS = [
+  {
+    code: "AS", name: "Montageart", group: "Grundeinstellung",
+    range: "0–7", default: "0", unit: "",
+    desc: "Legt die Einbauart des Antriebs fest.",
+    values: [
+      "0 = Sturzmontage Bandseite, Gleitschiene ziehend EN 4–6",
+      "1 = Sturzmontage Bandgegenseite, Scherengestänge drückend",
+      "2 = Sturzmontage Bandgegenseite, Gleitschiene drückend",
+      "3 = OHC_R",
+      "4 = OHC_L",
+      "5 = Sturzmontage Bandgegenseite, Scherengestänge drückend EN7",
+      "6 = Sturzmontage Bandseite ziehend mit Hebel CPD",
+      "7 = Sturzmontage Bandseite ziehend mit Hebel CPD 250"
+    ]
+  },
+  {
+    code: "rd", name: "Sturztiefe", group: "Grundeinstellung",
+    range: "ED100: −3–30 / ED250: −3–50", default: "0", unit: "× 10 mm",
+    desc: "Sturztiefe in 10-mm-Schritten. Maß aus Montagezeichnung entnehmen.",
+    values: []
+  },
+  {
+    code: "Tb", name: "Türflügelbreite", group: "Grundeinstellung",
+    range: "ED100: 7–11 / ED250: 7–16", default: "10", unit: "× 100 mm",
+    desc: "Türbreite in 100-mm-Schritten. Falz wird in die Türflügelbreite einbezogen.",
+    values: []
+  },
+  {
+    code: "dL", name: "Türtyp", group: "Grundeinstellung",
+    range: "0–4", default: "0", unit: "",
+    desc: "1- oder 2-flügelige Anlage, Gang- oder Standflügel.",
+    values: [
+      "0 = 1-flügelige Tür",
+      "1 = 2-flügelig, Gangflügel, überlappend",
+      "2 = 2-flügelig, Standflügel, überlappend",
+      "3 = 2-flügelig, Gangflügel, stumpf",
+      "4 = 2-flügelig, Standflügel, stumpf"
+    ]
+  },
+  {
+    code: "oG", name: "Öffnungsgeschwindigkeit", group: "Fahrparameter",
+    range: "ED100: 8–50 / ED250: 8–60 (Low-Energy max. 27°/s)", default: "25", unit: "°/Sek.",
+    desc: "Öffnungsgeschwindigkeit im Automatikbetrieb. Voller Bereich nur mit Upgrade Card Full-Energy. Länderspezifische Grenzen müssen eingehalten werden.",
+    values: []
+  },
+  {
+    code: "sG", name: "Schließgeschwindigkeit", group: "Fahrparameter",
+    range: "ED100: 2–50 / ED250: 2–60 (Low-Energy max. 27°/s)", default: "25", unit: "°/Sek.",
+    desc: "Schließgeschwindigkeit im Automatikbetrieb. Voller Bereich nur mit Upgrade Card Full-Energy.",
+    values: []
+  },
+  {
+    code: "ot", name: "Offenhaltezeit", group: "Fahrparameter",
+    range: "0–30 (mit Upgrade Card Professionell: 0–180)", default: "5", unit: "Sek.",
+    desc: "Zeit, die die Tür nach dem Öffnen offen bleibt. Startet nach Wegfall des Impulssignals. Retriggerbar. Low-Energy: Minimum 5 s.",
+    values: []
+  },
+  {
+    code: "nb", name: "Offenhaltezeit Nacht/Bank", group: "Fahrparameter",
+    range: "0–30", default: "10", unit: "Sek.",
+    desc: "Separate Offenhaltezeit für den Nacht/Bank-Eingang (Schlüsseltaster). Retriggerbar.",
+    values: []
+  },
+  {
+    code: "mo", name: "Offenhaltezeit bei manueller Öffnung", group: "Fahrparameter",
+    range: "0–30", default: "1", unit: "Sek.",
+    desc: "Offenhaltezeit bei reiner manueller Öffnung, auch bei Power-Assist und nach Stop durch Sensorleiste.",
+    values: []
+  },
+  {
+    code: "WA", name: "Wandausblendung Bandseite (BS)", group: "Sicherheitssensoren",
+    range: "60–99 (99 = deaktiviert)", default: "80", unit: "Grad",
+    desc: "Ab diesem Öffnungswinkel wird der Sicherheitssensor Bandseite ignoriert. Notwendig wenn Tür gegen Wand oder Hindernis öffnet. Bereich minimieren für optimalen Personenschutz.",
+    values: []
+  },
+  {
+    code: "St", name: "Test Sicherheitssensor", group: "Sicherheitssensoren",
+    range: "0–6", default: "0", unit: "",
+    desc: "Aktiviert den Selbsttest der angeschlossenen Sicherheitssensoren gemäß EN 16005 / DIN 18650.",
+    values: [
+      "0 = Test Aus (für IRS-2 Sensor)",
+      "1 = Test Sensor BS – Pegel High aktiv",
+      "2 = Test Sensor BGS – Pegel High aktiv",
+      "3 = Test BS & BGS – Pegel High aktiv",
+      "4 = Test Sensor BS – Pegel Low aktiv",
+      "5 = Test Sensor BGS – Pegel Low aktiv",
+      "6 = Test BS & BGS – Pegel Low aktiv"
+    ]
+  },
+  {
+    code: "iS", name: "Impuls durch Sicherheitssensor Bandgegenseite", group: "Sicherheitssensoren",
+    range: "0–1", default: "0", unit: "",
+    desc: "Ob der Sicherheitssensor BGS bei geschlossener Tür einen Öffnungsimpuls auslösen darf.",
+    values: [
+      "0 = Signal wird ignoriert wenn Tür geschlossen",
+      "1 = Sicherheitssensor BGS kann Öffnungsimpuls auslösen"
+    ]
+  },
+  {
+    code: "bI", name: "Ausblendung Sicherheitssensor BS bei Initialfahrt", group: "Sicherheitssensoren",
+    range: "0–1", default: "0", unit: "",
+    desc: "Ob der Bandseiten-Sicherheitssensor bei der Initialfahrt aktiv ist.",
+    values: [
+      "0 = BS nicht aktiv bei Initialfahrt",
+      "1 = BS aktiv bei Initialfahrt"
+    ]
+  },
+  {
+    code: "Et", name: "Entriegelungszeit", group: "Verriegelung",
+    range: "0–40", default: "1", unit: "× 100 ms",
+    desc: "Wartezeit nach Impulsgabe, bevor die Tür öffnet (für E-Öffner). Bei 0 kein Andrücken vor dem Entriegeln.",
+    values: []
+  },
+  {
+    code: "Ek", name: "Entriegelungskraft", group: "Verriegelung",
+    range: "0–9", default: "0", unit: "",
+    desc: "Kraft mit der die Tür vor dem Öffnen in Richtung ZU gedrückt wird, um den E-Öffner zu entlasten. Nur so hoch wie nötig einstellen.",
+    values: []
+  },
+  {
+    code: "Tf", name: "Tagesfreischaltung", group: "Verriegelung",
+    range: "0–1", default: "0", unit: "",
+    desc: "Im Automatikmodus Tür nicht verriegeln nach ZU-Position. Für schnellere Öffnung bei Motorschloss. E-Öffner muss 100%-Einschaltdauer-geeignet sein.",
+    values: [
+      "0 = Tür wird bei ZU immer verriegelt",
+      "1 = Tür wird in Automatik-Betriebsart nicht verriegelt"
+    ]
+  },
+  {
+    code: "SR", name: "Statusrelais Funktion", group: "Ausgänge",
+    range: "0–6", default: "0", unit: "",
+    desc: "Definiert wann das Statusrelais schaltet.",
+    values: [
+      "0 = Statusrelais deaktiviert",
+      "1 = Schaltet bei ZU-Position",
+      "2 = Schaltet bei Offen-Position",
+      "3 = Störungsmeldung",
+      "4 = Tür ZU und verriegelt",
+      "5 = Störung oder Information",
+      "6 = Schaltet wenn Tür weiter auf als Statuskontakt-Winkel"
+    ]
+  },
+  {
+    code: "Sw", name: "Statuskontakt Winkel", group: "Ausgänge",
+    range: "10–90", default: "45", unit: "Grad",
+    desc: "Winkel ab dem das Statusrelais bei Funktion 6 schaltet.",
+    values: []
+  },
+  {
+    code: "ES", name: "Endschlagimpuls", group: "Schließmechanik",
+    range: "0–9", default: "0", unit: "",
+    desc: "Motorischer Endschlag beim Schließen zum Überwinden von Türdichtungen oder Verriegelungen. Von kleinem Wert beginnen.",
+    values: []
+  },
+  {
+    code: "EW", name: "Endschlagwinkel", group: "Schließmechanik",
+    range: "2–10", default: "3", unit: "Grad",
+    desc: "Türöffnungswinkel ab dem der motorische Endschlagimpuls wirksam wird.",
+    values: []
+  },
+  {
+    code: "ZK", name: "Zuhaltekraft", group: "Schließmechanik",
+    range: "0–9", default: "0", unit: "",
+    desc: "Permanente Kraft nach dem Endschlag zum Halten der Tür in ZU-Position gegen Wind. 0 = aus, 9 = maximum.",
+    values: []
+  },
+  {
+    code: "PG", name: "Push & Go", group: "Automatik-Funktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Tür öffnet automatisch wenn sie manuell um 4° aus ZU-Position bewegt wird. Setzt Parameter hd = 0 voraus.",
+    values: [
+      "0 = Push & Go aus",
+      "1 = Push & Go ein"
+    ]
+  },
+  {
+    code: "hd", name: "Betriebsart (Türschließer/Automatik)", group: "Automatik-Funktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Grundlegende Betriebsart des Antriebs.",
+    values: [
+      "0 = Automatik-Modus (für automatische Begehung mit Impulsgeber)",
+      "1 = Türschließer-Modus (für manuelle Begehung, Power-Assist optional)"
+    ]
+  },
+  {
+    code: "PA", name: "Power-Assist", group: "Automatik-Funktionen",
+    range: "0–9", default: "0", unit: "",
+    desc: "Servounterstützung bei manueller Öffnung im Türschließer-Modus (hd=1). Stärke einstellbar für DIN 18040, EN 16005 etc.",
+    values: []
+  },
+  {
+    code: "WL", name: "Statische Kraft in Öffnungsrichtung (Windlast)", group: "Windlast",
+    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
+    desc: "Grundparameter für Windlastregelung – Kraft in Öffnungsrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
+    values: []
+  },
+  {
+    code: "WS", name: "Statische Kraft in Schließrichtung (Windlast)", group: "Windlast",
+    range: "2–15 (Low-Energy reduziert)", default: "6", unit: "× 10 N",
+    desc: "Grundparameter für Windlastregelung – Kraft in Schließrichtung an der Schließkante. Nach Lernfahrt tatsächliche Kräfte am Türblatt messen.",
+    values: []
+  },
+  {
+    code: "PS", name: "Programmschalterart", group: "Programmschalter",
+    range: "0–4", default: "0", unit: "",
+    desc: "Legt fest welcher Programmschalter verwendet wird.",
+    values: [
+      "0 = Interner Programmschalter",
+      "1 = Externer Programmschalter (Kontakte an Anschlussprint)",
+      "2 = Externer DCW-Programmschalter",
+      "3 = Steuerung über TMS-Software",
+      "4 = Door Pilot Interface / TMS / DCW-Programmschalter"
+    ]
+  },
+  {
+    code: "EP", name: "EPS DCW – Verhalten nach Netzreset", group: "Programmschalter",
+    range: "0–1", default: "0", unit: "",
+    desc: "Was passiert mit dem Programmschalter nach Netzausfall.",
+    values: [
+      "0 = Letzte bekannte Stellung wird wiederhergestellt",
+      "1 = Nach Netzreset automatisch auf AUS schalten (versicherungstechnischer Verschluss)"
+    ]
+  },
+  {
+    code: "iV", name: "Interner Programmschalter – Einschaltverzögerung", group: "Programmschalter",
+    range: "0–1", default: "0", unit: "",
+    desc: "Verzögerte Übernahme nach Umschalten des internen Programmschalters.",
+    values: [
+      "0 = Sofortige Übernahme",
+      "1 = 10 Sekunden Verzögerung (Bediener kann Tür noch passieren)"
+    ]
+  },
+  {
+    code: "Ad", name: "Nachlaufwinkel (2-flügelige Anlage)", group: "2-flügelig",
+    range: "0–30", default: "5", unit: "Grad",
+    desc: "Winkelversatz zwischen Gang- und Standflügel bei 2-flügeliger Anlage.",
+    values: []
+  },
+  {
+    code: "tP", name: "Test PR-Modul", group: "Sonderfunktionen",
+    range: "0–1", default: "0", unit: "",
+    desc: "Automatischer 24h-Test des Power-Reserve-Moduls bei SVP-2000 DCW in Verbindung mit Brandschutz-Upgrade-Card.",
+    values: [
+      "0 = Test aus",
+      "1 = Test aktiv (alle 24h, 10 min nach Netzeinschalten)"
+    ]
+  },
+  {
+    code: "HS", name: "Bandabstand", group: "Grundeinstellung",
+    range: "-99–99", default: "0", unit: "mm",
+    desc: "Bandabstand-Korrektur. Bei mittig gelagerten Türen muss negativer Bereich verwendet werden.",
+    values: []
+  },
+  {
+    code: "F1–F8", name: "Upgrade Card Funktionen", group: "Sonderfunktionen",
+    range: "0–1 je Funktion", default: "0", unit: "",
+    desc: "Aktiviert/deaktiviert Funktionen der installierten Upgrade Cards (Full-Energy, Brandschutz, Professionell, DCW, Barrierefreies WC).",
+    values: []
+  }
+];
+
+// ─── API KEY MANAGEMENT ──────────────────────────────────────────────────────
+const KEY_STORAGE = 'dormakaba_api_key';
+
+function getKey() { return localStorage.getItem(KEY_STORAGE) || ''; }
+
+function saveKey() {
+  const val = document.getElementById('keyInput').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    document.getElementById('keyInput').style.borderColor = 'var(--red)';
+    return;
+  }
+  localStorage.setItem(KEY_STORAGE, val);
+  closeKeyDialog();
+  updateKeyUI();
+}
+
+function updateKeyUI() {
+  const key = getKey();
+  const banner = document.getElementById('apiKeyBanner');
+  if (key) {
+    banner.innerHTML = `<div class="key-set-bar">✅ API-Key gespeichert <button onclick="clearKey()">Löschen</button></div>`;
+    banner.className = '';
+    banner.style.background = 'none';
+    banner.style.border = 'none';
+    banner.style.padding = '0';
+    banner.style.marginBottom = '20px';
+  }
+}
+
+function clearKey() {
+  localStorage.removeItem(KEY_STORAGE);
+  location.reload();
+}
+
+function showKeyDialog() {
+  document.getElementById('keyDialog').style.display = 'flex';
+  setTimeout(() => document.getElementById('keyInput').focus(), 100);
+}
+
+function closeKeyDialog() {
+  document.getElementById('keyDialog').style.display = 'none';
+}
+
+// Key-Dialog schließen bei Klick außerhalb
+document.getElementById('keyDialog').addEventListener('click', function(e) {
+  if (e.target === this) closeKeyDialog();
+});
+
+// Beim Laden prüfen
+updateKeyUI();
+renderParamList();
+
+// ─── PARAMETERLISTE als String für AI-Kontext ─────────────────────────────────
+function buildParamContext() {
+  return PARAMS.map(p => {
+    let txt = `Parameter: ${p.code} | Name: ${p.name} | Gruppe: ${p.group} | Wertebereich: ${p.range} | Werkseinstellung: ${p.default} | Einheit: ${p.unit || "–"}\nBeschreibung: ${p.desc}`;
+    if (p.values.length) txt += "\nWerte:\n" + p.values.map(v => "  " + v).join("\n");
+    return txt;
+  }).join("\n\n");
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='list') || (i===1 && tab==='ai')));
+  document.getElementById('tab-ai').classList.toggle('section-hidden', tab !== 'ai');
+  document.getElementById('tab-list').classList.toggle('section-hidden', tab !== 'list');
+  if (tab === 'list') renderParamList();
+}
+
+// ─── PARAM LIST ───────────────────────────────────────────────────────────────
+function renderParamList(filter = '') {
+  const el = document.getElementById('paramList');
+  const lower = filter.toLowerCase();
+  let groups = {};
+  PARAMS.forEach(p => {
+    const match = !filter || p.code.toLowerCase().includes(lower) || p.name.toLowerCase().includes(lower) || p.desc.toLowerCase().includes(lower) || p.group.toLowerCase().includes(lower);
+    if (!match) return;
+    if (!groups[p.group]) groups[p.group] = [];
+    groups[p.group].push(p);
+  });
+  let html = '';
+  for (const [group, params] of Object.entries(groups)) {
+    html += `<div class="group-label">${group}</div>`;
+    params.forEach(p => {
+      html += buildParamCard(p, false);
+    });
+  }
+  el.innerHTML = html || '<div style="color:var(--muted);text-align:center;padding:32px;font-size:0.9rem;">Keine Parameter gefunden</div>';
+}
+
+function filterParams() {
+  renderParamList(document.getElementById('filterInput').value);
+}
+
+function buildParamCard(p, highlight = false) {
+  let valHtml = '';
+  if (p.values.length) {
+    valHtml = '<div style="margin-top:8px;display:flex;flex-direction:column;gap:3px;">' +
+      p.values.map(v => `<div style="font-size:0.8rem;color:#8b91b8;padding:2px 0;">${v}</div>`).join('') +
+      '</div>';
+  }
+  return `<div class="param-card" style="${highlight ? 'border-color:var(--accent);' : ''}">
+    <div class="param-header">
+      <span class="param-name">${p.name}</span>
+      <span class="param-code">${p.code}</span>
+    </div>
+    <div class="param-meta">
+      <span class="badge badge-range">Bereich: ${p.range}</span>
+      <span class="badge badge-default">WE: ${p.default}${p.unit ? ' ' + p.unit : ''}</span>
+      ${p.unit ? `<span class="badge badge-unit">${p.unit}</span>` : ''}
+      <span class="badge badge-unit">${p.group}</span>
+    </div>
+    <div class="param-desc">${p.desc}</div>
+    ${valHtml}
+  </div>`;
+}
+
+// ─── AI SEARCH ────────────────────────────────────────────────────────────────
+function setChip(text) {
+  document.getElementById('query').value = text;
+  document.getElementById('query').focus();
+}
+
+async function doAISearch() {
+  const query = document.getElementById('query').value.trim();
+  if (!query) return;
+
+  const btn = document.getElementById('searchBtn');
+  const loader = document.getElementById('loader');
+  const result = document.getElementById('aiResult');
+  const errorBox = document.getElementById('errorBox');
+
+  btn.disabled = true;
+  loader.classList.add('visible');
+  result.classList.remove('visible');
+  errorBox.classList.remove('visible');
+
+  const apiKey = getKey();
+  if (!apiKey) {
+    showKeyDialog();
+    btn.disabled = false;
+    loader.classList.remove('visible');
+    return;
+  }
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: `Du bist ein Experte fuer den dormakaba Drehtuerantrieb ED 100/ED 250. Hier die Parameterliste:
+
+${buildParamContext()}
+
+Antworte NUR mit einem JSON-Objekt, kein Text davor oder danach, kein Markdown. Schema: {"explanation":"string","params":[{"code":"string","relevance":number,"tip":"string"}]}`,
+        messages: [{ role: "user", content: `Finde den passenden Parameter fuer: ${query}` }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || `HTTP ${response.status}`);
+
+    const rawText = (data.content || []).map(c => c.text || '').join('').trim();
+
+    // Robustes Parsing: JSON-Block aus beliebigem Text extrahieren
+    let parsed = null;
+    const attempts = [
+      rawText,
+      rawText.replace(/^[^{]*/, '').replace(/[^}]*$/, ''),
+    ];
+    for (const attempt of attempts) {
+      try { parsed = JSON.parse(attempt); break; } catch {}
+    }
+    // Letzter Fallback: regex
+    if (!parsed) {
+      const m = rawText.match(/\{[\s\S]*\}/);
+      if (m) { try { parsed = JSON.parse(m[0]); } catch {} }
+    }
+    if (!parsed) throw new Error(`Antwort konnte nicht verarbeitet werden. Rohdaten: ${rawText.slice(0, 120)}`);
+
+    document.getElementById('aiText').textContent = parsed.explanation;
+
+    let cardsHtml = '';
+    parsed.params.forEach(item => {
+      const p = PARAMS.find(x => x.code === item.code);
+      if (!p) return;
+      cardsHtml += buildParamCard(p, true);
+      if (item.tip) {
+        cardsHtml = cardsHtml.slice(0, -6); // remove last </div>
+        cardsHtml += `<div style="margin-top:10px;padding:10px 12px;background:rgba(79,110,247,0.1);border-radius:8px;border-left:3px solid var(--accent);font-size:0.83rem;color:var(--accent2);">💡 ${item.tip}</div></div>`;
+      }
+      const pct = item.relevance || 80;
+      cardsHtml += `<div style="margin:-6px 0 10px;padding:0 4px;">
+        <div style="font-size:0.72rem;color:var(--muted);">Relevanz: ${pct}%</div>
+        <div class="cbar"><div class="cbar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    });
+
+    document.getElementById('aiCards').innerHTML = cardsHtml || '<div style="color:var(--muted);font-size:0.88rem;">Kein konkreter Parameter identifiziert.</div>';
+    result.classList.add('visible');
+
+  } catch (err) {
+    errorBox.textContent = 'Fehler: ' + err.message;
+    errorBox.classList.add('visible');
+  } finally {
+    btn.disabled = false;
+    loader.classList.remove('visible');
+  }
+}
+
+// Enter-Taste
+document.getElementById('query').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doAISearch(); }
+});
+
+// ─── SERVICE WORKER (Offline / PWA) ──────────────────────────────────────────
+// Alten Cache löschen
+if ('caches' in window) {
+  caches.keys().then(keys => keys.forEach(k => {
+    if (k.startsWith('ed-params')) caches.delete(k);
+  }));
+}
+
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE = 'ed-params-v3';
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll([self.location.pathname]))
+  );
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  // API-Calls nie cachen
+  if (e.request.url.includes('anthropic.com')) return;
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const clone = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, clone));
+      return res;
+    }))
+  );
+});`;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+</body>
+</html>
